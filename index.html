@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Линейная алгебра — вопросы 1–9 и 35–48</title>
+<style>
+:root{
+  --bg:#ffffff;--bg2:#f7f7f5;--bg3:#eeebe6;
+  --text:#1a1a1a;--text2:#555;--text3:#999;
+  --blue:#1a6fc4;--blue-bg:#e8f0fb;--blue-border:#378ADD;
+  --green:#2a7a3b;--green-bg:#e8f5ec;--green-border:#4caf65;
+  --amber:#8a5c00;--amber-bg:#fdf3dc;--amber-border:#d4a017;
+  --purple:#5c3db0;--purple-bg:#f0ecfd;--purple-border:#9b87d9;
+  --red:#b03030;--red-bg:#fdeaea;--red-border:#d45555;
+  --border:#e0ddd8;--radius:10px;--radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:var(--bg2);color:var(--text);font-size:15px;line-height:1.75}
+header{background:var(--bg);border-bottom:1px solid var(--border);padding:16px 24px;position:sticky;top:0;z-index:100}
+header h1{font-size:17px;font-weight:600}
+header p{font-size:12px;color:var(--text3);margin-top:2px}
+.tabs{display:flex;gap:0;background:var(--bg);border-bottom:1px solid var(--border);padding:0 24px}
+.tab-btn{padding:12px 20px;border:none;border-bottom:3px solid transparent;background:transparent;color:var(--text2);cursor:pointer;font-size:13px;font-weight:500;transition:all .15s}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue);font-weight:600}
+.container{max-width:860px;margin:0 auto;padding:24px 24px 80px}
+.block-hero{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:22px 26px;margin-bottom:22px;display:flex;gap:18px;align-items:flex-start}
+.block-icon{font-size:38px;line-height:1;flex-shrink:0}
+.block-hero h2{font-size:18px;font-weight:600;margin-bottom:4px}
+.block-hero p{font-size:13px;color:var(--text2);line-height:1.5}
+
+/* hierarchy diagram */
+.hier{display:flex;flex-direction:column;align-items:center;gap:0;margin:14px 0}
+.hier-row{display:flex;gap:8px;justify-content:center}
+.hier-box{padding:8px 18px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;text-align:center;border:1.5px solid}
+.h-sg    {background:#f1efe8;color:#5f5e5a;border-color:#b0ae9a}
+.h-mono  {background:#faece7;color:#993c1d;border-color:#d85a30}
+.h-group {background:#eeedfe;color:#3c3489;border-color:#7f77dd}
+.h-ring  {background:#faeeda;color:#854f0b;border-color:#ba7517}
+.h-body  {background:#eaf3de;color:#3b6d11;border-color:#639922}
+.h-field {background:#e6f1fb;color:#0c447c;border-color:#378add}
+.hier-arrow{font-size:20px;color:var(--text3);line-height:1.2;text-align:center}
+.hier-label{font-size:11px;color:var(--text3);margin-left:8px;align-self:center}
+
+.q-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden}
+.q-head{display:flex;align-items:center;gap:12px;padding:13px 18px;cursor:pointer;user-select:none;transition:background .12s}
+.q-head:hover{background:var(--bg2)}
+.q-num{min-width:34px;height:34px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.q-title-text{font-size:14.5px;font-weight:500;flex:1}
+.tags{display:flex;gap:4px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;padding:2px 7px;border-radius:10px}
+.tag-def{background:var(--blue-bg);color:var(--blue)}
+.tag-thm{background:var(--green-bg);color:var(--green)}
+.tag-ex{background:var(--amber-bg);color:var(--amber)}
+.tag-proof{background:var(--bg3);color:var(--text2)}
+.tag-formula{background:var(--purple-bg);color:var(--purple)}
+.chevron{font-size:20px;color:var(--text3);transition:transform .2s;flex-shrink:0}
+.chevron.open{transform:rotate(90deg)}
+.q-body{display:none;padding:20px 22px;border-top:1px solid var(--border);font-size:14.5px;line-height:1.8}
+.q-body.open{display:block}
+
+.def,.thm,.ex,.proof,.formula,.warn{border-radius:0 var(--radius-sm) var(--radius-sm) 0;padding:12px 16px;margin:10px 0;font-size:14px}
+.def  {background:var(--blue-bg);  border-left:3px solid var(--blue-border)}
+.thm  {background:var(--green-bg); border-left:3px solid var(--green-border)}
+.ex   {background:var(--amber-bg); border-left:3px solid var(--amber-border)}
+.proof{background:var(--bg3);      border-left:3px solid #aaa}
+.formula{background:var(--purple-bg);border-left:3px solid var(--purple-border);font-family:'Georgia',serif}
+.warn {background:var(--red-bg);   border-left:3px solid var(--red-border)}
+.lbl{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:5px}
+.lbl-def{color:var(--blue)}.lbl-thm{color:var(--green)}.lbl-ex{color:var(--amber)}
+.lbl-proof{color:var(--text2)}.lbl-formula{color:var(--purple)}.lbl-warn{color:var(--red)}
+
+h4{font-size:14px;font-weight:600;margin:14px 0 5px}
+p{margin-bottom:7px}
+ul,ol{padding-left:20px;margin-bottom:7px}
+li{margin-bottom:3px}
+code{font-family:'Menlo','Courier New',monospace;font-size:13px;background:var(--bg3);padding:1px 5px;border-radius:4px}
+.big{text-align:center;font-family:'Georgia',serif;font-size:17px;padding:12px 16px;background:var(--purple-bg);border-radius:var(--radius-sm);margin:10px 0}
+.math{font-family:'Georgia','Times New Roman',serif;font-style:italic}
+
+table.mat{border-collapse:collapse;margin:8px auto;font-family:'Menlo',monospace;font-size:13px}
+table.mat td{padding:4px 10px;text-align:center;border:1px solid var(--border)}
+table.mat td.d{color:var(--blue);font-weight:700}
+table.mat td.o{color:var(--green);font-weight:600}
+table.mat td.z{color:var(--text3)}
+
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+@media(max-width:540px){.two-col{grid-template-columns:1fr}}
+
+.steps{list-style:none;padding:0;counter-reset:s}
+.steps li{counter-increment:s;padding:6px 6px 6px 38px;position:relative;margin-bottom:6px;background:var(--bg2);border-radius:var(--radius-sm)}
+.steps li::before{content:counter(s);position:absolute;left:8px;top:6px;width:22px;height:22px;border-radius:50%;background:var(--blue-bg);color:var(--blue);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+.hidden{display:none}
+svg{display:block;margin:10px auto;max-width:100%}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📐 Линейная алгебра — вопросы 1–9 и 35–48</h1>
+  <p>2-й семестр · Алгебраические структуры и Жорданова нормальная форма</p>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="show('b1')">1–9: Алгебраические структуры</button>
+  <button class="tab-btn" onclick="show('b35')">35–48: Жорданова нормальная форма</button>
+</div>
+
+<div class="container">
+
+<!-- ========== BLOCK 1-9 ========== -->
+<div id="b1">
+<div class="block-hero">
+  <div class="block-icon">∑</div>
+  <div>
+    <h2>Вопросы 1–9: Алгебраические структуры</h2>
+    <p>Полугруппы, моноиды, группы, кольца, тела, поля и алгебры — от простого к сложному</p>
+  </div>
+</div>
+
+<!-- Иерархия -->
+<div style="background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);padding:20px;margin-bottom:18px">
+  <p style="font-size:13px;color:var(--text2);margin-bottom:12px;text-align:center">Иерархия структур: каждая следующая строже предыдущей</p>
+  <div class="hier">
+    <div class="hier-row"><div class="hier-box h-sg">Полугруппа<br><span style="font-size:11px;font-weight:400">(ассоциативность)</span></div></div>
+    <div class="hier-arrow">↓ <span class="hier-label">+ нейтральный элемент</span></div>
+    <div class="hier-row"><div class="hier-box h-mono">Моноид</div></div>
+    <div class="hier-arrow">↓ <span class="hier-label">+ обратные элементы</span></div>
+    <div class="hier-row"><div class="hier-box h-group">Группа</div></div>
+    <div class="hier-arrow">↓ <span class="hier-label">+ вторая операция (умножение)</span></div>
+    <div class="hier-row"><div class="hier-box h-ring">Кольцо</div></div>
+    <div class="hier-arrow">↓ <span class="hier-label">+ обратные по умножению</span></div>
+    <div class="hier-row"><div class="hier-box h-body">Тело</div></div>
+    <div class="hier-arrow">↓ <span class="hier-label">+ коммутативность умножения</span></div>
+    <div class="hier-row"><div class="hier-box h-field">Поле</div></div>
+  </div>
+</div>
+
+<!-- Q1 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('1')"><div class="q-num">1</div><div class="q-title-text">Полугруппа и моноид</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch1">›</span></div>
+<div class="q-body" id="bd1">
+<p>Начнём с самой простой структуры. Нужна всего одна операция и одно свойство.</p>
+
+<div class="def"><div class="lbl lbl-def">Определение — Полугруппа</div>
+<b>Полугруппа</b> — это пара (G, ∘), где G — множество, ∘ — операция на G, и выполнено единственное свойство:<br><br>
+<b>Ассоциативность:</b> для любых a, b, c ∈ G:<br><br>
+<span class="big">(a ∘ b) ∘ c = a ∘ (b ∘ c)</span><br>
+Можно переставлять скобки как угодно — результат не меняется.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры полугрупп</div>
+• (ℕ, +) — натуральные числа со сложением: (2+3)+4 = 2+(3+4) ✓<br>
+• (ℕ, ×) — натуральные числа с умножением<br>
+• Матрицы n×n с умножением (AB)C = A(BC) ✓<br>
+• Непустые строки с конкатенацией: ("ab"+"cd")+"ef" = "ab"+("cd"+"ef") = "abcdef" ✓</div>
+
+<div class="def"><div class="lbl lbl-def">Определение — Моноид</div>
+<b>Моноид</b> — полугруппа, в которой есть <b>нейтральный элемент</b> e:<br><br>
+<span class="big">e ∘ a = a ∘ e = a &emsp; для любого a</span><br>
+Нейтральный — элемент, который "ничего не делает".</div>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры моноидов</div>
+• (ℕ∪{0}, +): нейтральный — 0, т.к. 0+a = a+0 = a ✓<br>
+• (ℕ, ×): нейтральный — 1, т.к. 1×a = a×1 = a ✓<br>
+• (Матрицы n×n, ×): нейтральный — единичная матрица E ✓<br>
+• (Строки, конкатенация): нейтральный — пустая строка "" ✓</div>
+
+<div class="warn"><div class="lbl lbl-warn">Как запомнить разницу</div>
+Полугруппа → только скобки можно переставлять.<br>
+Моноид → то же самое + есть "нулевой-элемент", который ни на что не влияет.<br>
+Моноид ⊃ Полугруппа (каждый моноид — полугруппа, но не наоборот).</div>
+</div></div>
+
+<!-- Q2 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('2')"><div class="q-num">2</div><div class="q-title-text">Степени элементов в коммутативном моноиде</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-formula">формула</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch2">›</span></div>
+<div class="q-body" id="bd2">
+<div class="def"><div class="lbl lbl-def">Определение степени</div>
+В моноиде (G, ∘) с нейтральным e степень элемента a определяется рекурсивно:<br><br>
+a⁰ = e (нулевая степень — нейтральный)<br>
+a¹ = a<br>
+aⁿ = aⁿ⁻¹ ∘ a (умножаем n раз)<br>
+a⁻ⁿ = (a⁻¹)ⁿ (если a обратим)</div>
+
+<div class="thm"><div class="lbl lbl-thm">Свойства степеней в коммутативном моноиде (a ∘ b = b ∘ a)</div>
+<span class="big">aᵐ ∘ aⁿ = aᵐ⁺ⁿ &emsp; (aᵐ)ⁿ = aᵐⁿ</span><br>
+(a ∘ b)ⁿ = aⁿ ∘ bⁿ &emsp;← только при коммутативности!</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример в (ℤ, +) — аддитивная запись</div>
+В аддитивной записи "степень" aⁿ — это n раз сложить a с собой = n·a.<br>
+a=3, n=4: "a⁴" = 3+3+3+3 = 12 = 4·3 ✓<br><br>
+Формула aᵐ∘aⁿ=aᵐ⁺ⁿ становится: n·a + m·a = (n+m)·a ✓</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример в (ℝ, ×) — мультипликативная запись</div>
+Обычные степени чисел: 2³=8, 2⁴=16, 2³·2⁴=2⁷=128 ✓<br>
+(2·3)⁴ = 6⁴ = 1296 = 2⁴·3⁴ = 16·81 = 1296 ✓ (работает, т.к. умножение коммутативно)</div>
+
+<div class="warn"><div class="lbl lbl-warn">Важно</div>
+Свойство (a∘b)ⁿ = aⁿ∘bⁿ ЛОМАЕТСЯ для матриц!<br>
+Если A и B — матрицы, то (AB)² = ABAB ≠ A²B² (в общем случае), потому что AB ≠ BA.</div>
+</div></div>
+
+<!-- Q3 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('3')"><div class="q-num">3</div><div class="q-title-text">Обратимый элемент моноида</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch3">›</span></div>
+<div class="q-body" id="bd3">
+<div class="def"><div class="lbl lbl-def">Определение</div>
+В моноиде (G, ∘) с нейтральным e элемент <b>a называется обратимым</b>, если существует b ∈ G такой, что:<br><br>
+<span class="big">a ∘ b = b ∘ a = e</span><br>
+Элемент b — <b>обратный к a</b>, обозначается a⁻¹.</div>
+
+<p><b>Аналогия:</b> операция "повернуть на 90°" обратима — обратная к ней "повернуть на −90°". Вместе они дают "не делать ничего" (нейтральный).</p>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры обратимых и необратимых элементов</div>
+• В (ℤ, ×): обратимы только 1 и −1. Для 2: обратный был бы ½, но ½ ∉ ℤ. ✗<br>
+• В (ℝ\{0}, ×): обратим каждый. Обратный к 5 — это 1/5. ✓<br>
+• В (Матрицы n×n, ×): обратимы матрицы с det ≠ 0. ✓<br>
+• В (ℤ, +): обратим каждый — обратный к n это −n. ✓</div>
+
+<div class="thm"><div class="lbl lbl-thm">Лемма: обратный элемент единственен</div>
+Если b и c — оба обратны к a, то b = c.</div>
+
+<div class="proof"><div class="lbl lbl-proof">Доказательство</div>
+b = b ∘ e = b ∘ (a ∘ c) = (b ∘ a) ∘ c = e ∘ c = c ∎</div>
+
+<div class="thm"><div class="lbl lbl-thm">Свойства обратного</div>
+• (a⁻¹)⁻¹ = a<br>
+• (a ∘ b)⁻¹ = b⁻¹ ∘ a⁻¹ &emsp; ← порядок меняется на обратный!</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — обратный к произведению</div>
+(AB)⁻¹ = B⁻¹A⁻¹. Проверка: AB·B⁻¹A⁻¹ = A(BB⁻¹)A⁻¹ = AEA⁻¹ = AA⁻¹ = E ✓</div>
+</div></div>
+
+<!-- Q4 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('4')"><div class="q-num">4</div><div class="q-title-text">Группа</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch4">›</span></div>
+<div class="q-body" id="bd4">
+<div class="def"><div class="lbl lbl-def">Определение — четыре аксиомы</div>
+<b>Группа</b> — множество G с операцией ∘, удовлетворяющее:<br><br>
+1. <b>Замкнутость:</b> ∀a,b ∈ G: a∘b ∈ G<br>
+2. <b>Ассоциативность:</b> (a∘b)∘c = a∘(b∘c)<br>
+3. <b>Нейтральный элемент:</b> ∃e ∈ G: e∘a = a∘e = a для всех a<br>
+4. <b>Обратный элемент:</b> ∀a ∈ G ∃a⁻¹ ∈ G: a∘a⁻¹ = a⁻¹∘a = e</div>
+
+<p><b>Кратко:</b> Группа = Моноид + у каждого элемента есть обратный.</p>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры групп</div>
+• (ℤ, +): e=0, обратный к n — это −n. Все 4 аксиомы ✓<br>
+• (ℝ\{0}, ×): e=1, обратный к x — это 1/x. ✓<br>
+• (GL(n,ℝ), ×): обратимые матрицы. e=E, обратный — A⁻¹. ✓<br>
+• (Перестановки {1,...,n}, ∘): симметрическая группа Sₙ. ✓</div>
+
+<div class="ex"><div class="lbl lbl-ex">НЕ группы (и почему)</div>
+• (ℕ, +): нет обратных — нет отрицательных чисел. У 3 нет обратного ✗<br>
+• (ℤ, ×): у 2 нет обратного (2⁻¹=½ ∉ ℤ) ✗<br>
+• (Матрицы n×n, ×): вырожденные матрицы не обратимы ✗</div>
+
+<div class="thm"><div class="lbl lbl-thm">Следствия из аксиом (доказываются)</div>
+• Нейтральный элемент единственен<br>
+• Обратный элемент единственен<br>
+• Сокращение: a∘b = a∘c ⟹ b = c (домножаем слева на a⁻¹)<br>
+• Уравнения a∘x = b и x∘a = b имеют единственные решения</div>
+</div></div>
+
+<!-- Q5 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('5')"><div class="q-num">5</div><div class="q-title-text">Специальные группы: GL(n), SL(n), Sₙ, ℝ*, ℚ*</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch5">›</span></div>
+<div class="q-body" id="bd5">
+<h4>1. Полная линейная группа GL(n, F)</h4>
+<div class="def"><div class="lbl lbl-def">Определение</div>
+GL(n, F) = {матрицы A размера n×n над полем F : det(A) ≠ 0}<br>
+Операция: умножение матриц. Нейтральный: E (единичная матрица).<br>
+"GL" от General Linear — "полная линейная".</div>
+
+<h4>2. Специальная линейная группа SL(n, F)</h4>
+<div class="def"><div class="lbl lbl-def">Определение</div>
+SL(n, F) = {A ∈ GL(n, F) : det(A) = 1}<br>
+Подгруппа GL(n, F). "Специальная" — с условием det = 1.<br>
+Замкнутость: det(AB) = det(A)·det(B) = 1·1 = 1 ✓</div>
+
+<h4>3. Симметрическая группа Sₙ</h4>
+<div class="def"><div class="lbl lbl-def">Определение</div>
+Sₙ — множество всех биекций (перестановок) множества {1, 2, ..., n}.<br>
+Операция: композиция. Нейтральный: тождественная перестановка id.<br>
+|Sₙ| = n! (мощность)</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример S₃</div>
+Все перестановки {1,2,3}: id, (12), (13), (23), (123), (132) — всего 3!=6 элементов.<br>
+(12) означает "поменять 1 и 2 местами", (123) означает 1→2→3→1.<br>
+S₃ — некоммутативная группа: (12)∘(123) ≠ (123)∘(12).</div>
+
+<h4>4. Мультипликативные группы ℝ* и ℚ*</h4>
+<div class="def"><div class="lbl lbl-def">Определение</div>
+ℝ* = (ℝ\{0}, ×) — ненулевые вещественные числа с умножением.<br>
+ℚ* = (ℚ\{0}, ×) — ненулевые рациональные числа с умножением.<br>
+Нуль исключается: у него нет обратного по умножению.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Вложение групп</div>
+SL(n) ⊂ GL(n) ⊂ (Матрицы n×n, ×) — строгие вложения<br>
+ℤ\{0} ⊄ ℚ* (не подгруппа: ℤ\{0} не замкнуто под взятием обратного)</div>
+</div></div>
+
+<!-- Q6 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('6')"><div class="q-num">6</div><div class="q-title-text">Абелева группа. Собственная подгруппа</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch6">›</span></div>
+<div class="q-body" id="bd6">
+<h4>Абелева группа</h4>
+<div class="def"><div class="lbl lbl-def">Определение</div>
+Группа (G, ∘) называется <b>абелевой</b> (или коммутативной), если дополнительно:<br><br>
+<span class="big">a ∘ b = b ∘ a &emsp; для всех a, b ∈ G</span></div>
+
+<div class="ex"><div class="lbl lbl-ex">Абелевы группы</div>
+• (ℤ, +), (ℝ, +), (ℂ, +) — сложение всегда коммутативно ✓<br>
+• (ℚ*, ×), (ℝ*, ×) — умножение чисел коммутативно ✓</div>
+
+<div class="ex"><div class="lbl lbl-ex">НЕ абелевы группы</div>
+• GL(n, ℝ) при n≥2: матрицы не коммутируют<br>
+Контрпример: A=[[1,1],[0,1]], B=[[1,0],[1,1]]<br>
+AB=[[2,1],[1,1]], BA=[[1,1],[1,2]] → AB ≠ BA ✗<br>
+• Sₙ при n≥3: перестановки не коммутируют ✗</div>
+
+<h4>Подгруппа и собственная подгруппа</h4>
+<div class="def"><div class="lbl lbl-def">Определение</div>
+<b>Подгруппа</b> H группы G — непустое подмножество H ⊆ G, которое само является группой по той же операции.<br><br>
+<b>Критерий подгруппы:</b> H ≠ ∅ и для любых a, b ∈ H: a ∘ b⁻¹ ∈ H.<br><br>
+<b>Собственная подгруппа:</b> подгруппа H, не равная ни {e}, ни всей G.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры подгрупп</div>
+• В (ℤ, +): подгруппы — все 2ℤ={...,−4,−2,0,2,4,...}, 3ℤ, 5ℤ, ... (кратные n)<br>
+  2ℤ — собственная подгруппа ℤ.<br>
+• SL(n) — собственная подгруппа GL(n).<br>
+• {E, −E} — подгруппа GL(n) (при любом n).</div>
+</div></div>
+
+<!-- Q7 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('7')"><div class="q-num">7</div><div class="q-title-text">Кольцо. Аддитивная группа. Мультипликативная полугруппа</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch7">›</span></div>
+<div class="q-body" id="bd7">
+<p>Кольцо — это когда у структуры есть ДВЕ операции (+ и ×), связанные законом дистрибутивности.</p>
+
+<div class="def"><div class="lbl lbl-def">Определение — кольцо</div>
+<b>Кольцо</b> (R, +, ×) — множество R с двумя операциями, где:<br><br>
+1. (R, +) — <b>абелева группа</b> (аддитивная группа кольца)<br>
+&emsp;• e для сложения: 0 (нулевой элемент)<br>
+&emsp;• обратный по +: −a<br><br>
+2. (R, ×) — <b>полугруппа</b> (мультипликативная полугруппа)<br>
+&emsp;• ассоциативность: (a×b)×c = a×(b×c)<br><br>
+3. <b>Дистрибутивность:</b><br>
+&emsp;a×(b+c) = a×b + a×c<br>
+&emsp;(a+b)×c = a×c + b×c</div>
+
+<div class="def"><div class="lbl lbl-def">Разновидности колец</div>
+<b>Кольцо с единицей</b>: есть нейтральный по умножению — 1 (единица).<br>
+<b>Коммутативное кольцо</b>: умножение коммутативно a×b = b×a.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры колец</div>
+• (ℤ, +, ×) — целые числа. Коммутативное, с единицей (1). Классический пример.<br>
+• (ℤ[x], +, ×) — многочлены с целыми коэффициентами. Коммутативное, с единицей.<br>
+• (Матрицы n×n над ℝ, +, ×) — с единицей E, некоммутативное.<br>
+• (2ℤ, +, ×) — чётные числа. Коммутативное, но БЕЗ единицы (1 ∉ 2ℤ).</div>
+
+<div class="ex"><div class="lbl lbl-ex">НЕ кольцо</div>
+• (ℕ, +, ×) — нет обратных по сложению (−1 ∉ ℕ) ✗</div>
+
+<div class="thm"><div class="lbl lbl-thm">Важные следствия из аксиом</div>
+Доказываются из определения:<br>
+• a×0 = 0×a = 0 (умножение на 0 даёт 0)<br>
+• a×(−b) = −(a×b) = (−a)×b<br>
+• (−a)×(−b) = a×b<br>
+• (−1)×a = −a (если есть единица)</div>
+</div></div>
+
+<!-- Q8 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('8')"><div class="q-num">8</div><div class="q-title-text">Тело и поле</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch8">›</span></div>
+<div class="q-body" id="bd8">
+<p>Это "почти идеальные" структуры — можно делать все четыре арифметических действия (деление на ненулевой).</p>
+
+<div class="def"><div class="lbl lbl-def">Тело</div>
+<b>Тело</b> — кольцо с единицей, в котором каждый ненулевой элемент <b>обратим по умножению</b>:<br><br>
+∀a ≠ 0, ∃a⁻¹: a×a⁻¹ = a⁻¹×a = 1<br><br>
+Умножение может быть некоммутативным.</div>
+
+<div class="def"><div class="lbl lbl-def">Поле</div>
+<b>Поле</b> — тело с <b>коммутативным умножением</b>:<br><br>
+a×b = b×a для всех a, b<br><br>
+Поле = тело + коммутативность.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Поля</div>
+• ℝ — вещественные числа<br>
+• ℚ — рациональные числа<br>
+• ℂ — комплексные числа<br>
+• ℤₚ — числа 0,1,...,p−1 по модулю простого p (конечное поле!)<br>
+• ℚ(√2) = {a+b√2 : a,b ∈ ℚ} — поле расширением ℚ</div>
+
+<div class="ex"><div class="lbl lbl-ex">Тело, но НЕ поле</div>
+<b>Кватернионы ℍ</b> = {a+bi+cj+dk : a,b,c,d ∈ ℝ}, где<br>
+i²=j²=k²=−1, ij=k, ji=−k (не коммутируют!)<br>
+У каждого ненулевого есть обратный: (a+bi+cj+dk)⁻¹ = (a−bi−cj−dk)/(a²+b²+c²+d²)<br>
+Но ij ≠ ji → не поле.</div>
+
+<div class="ex"><div class="lbl lbl-ex">НЕ тело</div>
+• ℤ — у 2 нет обратного по умножению (2⁻¹=½ ∉ ℤ) ✗<br>
+• Матрицы n×n (n≥2) — вырожденные матрицы не обратимы ✗</div>
+
+<div class="thm"><div class="lbl lbl-thm">Итоговая иерархия</div>
+Поле ⊂ Тело ⊂ Кольцо с единицей ⊂ Кольцо ⊂ Полугруппа</div>
+</div></div>
+
+<!-- Q9 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('9')"><div class="q-num">9</div><div class="q-title-text">Алгебра как теоретико-групповая конструкция</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch9">›</span></div>
+<div class="q-body" id="bd9">
+<div class="def"><div class="lbl lbl-def">Определение</div>
+<b>Алгебра над полем F</b> — это векторное пространство A над F, на котором дополнительно задана операция умножения (A × A → A), удовлетворяющая:<br><br>
+1. (A, +) — абелева группа<br>
+2. <b>Билинейность умножения</b> (дистрибутивность + согласованность со скалярами):<br>
+&emsp;(αa)×b = α(a×b) = a×(αb) для любого α ∈ F<br>
+&emsp;a×(b+c) = a×b + a×c<br>
+3. Умножение ассоциативно</div>
+
+<p><b>Простыми словами:</b> алгебра = кольцо, которое ещё является векторным пространством над полем F, и умножение согласовано с умножением на скаляры.</p>
+
+<div class="ex"><div class="lbl lbl-ex">Примеры алгебр над ℝ</div>
+• <b>Матрицы n×n над ℝ</b> — классический пример. dim = n². Некоммутативная.<br>
+• <b>Многочлены ℝ[x]</b> — можно складывать, умножать, умножать на числа. dim = ∞.<br>
+• <b>Комплексные числа ℂ</b> — алгебра над ℝ. dim = 2.<br>
+• <b>Кватернионы ℍ</b> — алгебра над ℝ. dim = 4. Некоммутативная.<br>
+• <b>Функции C[0,1]</b> — непрерывные функции с поточечными операциями. dim = ∞.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Связь с предыдущими структурами</div>
+• Любое поле — алгебра над собой (dim=1)<br>
+• Любая конечномерная алгебра — кольцо<br>
+• ℂ — двумерная алгебра над ℝ (базис {1, i})<br>
+• Алгебра ≠ обязательно поле (не всегда делимо)</div>
+</div></div>
+
+</div><!-- end b1 -->
+
+<!-- ========== BLOCK 35-48 ========== -->
+<div id="b35" class="hidden">
+<div class="block-hero">
+  <div class="block-icon">⬛</div>
+  <div>
+    <h2>Вопросы 35–48: Жорданова нормальная форма</h2>
+    <p>Нормальные формы операторов, жордановы клетки, жорданов базис, три алгоритма нахождения ЖНФ</p>
+  </div>
+</div>
+
+<!-- Q35 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('35')"><div class="q-num">35</div><div class="q-title-text">Постановка задачи о нормальной форме. Теорема о треугольной матрице</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-proof">доказательство</span></div><span class="chevron" id="ch35">›</span></div>
+<div class="q-body" id="bd35">
+<div class="def"><div class="lbl lbl-def">Постановка задачи</div>
+Дан линейный оператор A: V→V. У одного и того же оператора в разных базисах матрицы могут быть очень разными. Задача: найти базис, в котором матрица как можно <b>проще</b>.</div>
+
+<div class="def"><div class="lbl lbl-def">Подобные матрицы</div>
+Матрицы A и B <b>подобны</b>, если существует обратимая матрица C: B = C⁻¹AC.<br>
+Это означает: один и тот же оператор в двух разных базисах.<br>
+Подобные матрицы имеют одинаковые: собственные значения, определитель, след, характеристический многочлен.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Теорема о верхнетреугольной матрице</div>
+Если характеристический многочлен оператора A раскладывается на линейные множители над полем F (например, над ℂ — всегда), то существует базис, в котором матрица A <b>верхнетреугольна</b>:<br><br>
+<table class="mat"><tr><td class="d">λ₁</td><td>*</td><td>*</td></tr><tr><td class="z">0</td><td class="d">λ₂</td><td>*</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="d">λ₃</td></tr></table><br>
+На диагонали — собственные значения.</div>
+
+<div class="proof"><div class="lbl lbl-proof">Доказательство (индукция по dim V)</div>
+<b>База</b> dim=1: матрица — скаляр, уже треугольная ✓<br><br>
+<b>Шаг</b>: Над ℂ у A есть хотя бы один собственный вектор v₁ (корень хар. многочлена).<br>
+Дополним {v₁} до базиса V. В этом базисе первый столбец матрицы A = (λ₁, 0,...,0)ᵀ.<br>
+К оставшемуся (n−1)-мерному инвариантному подпространству применяем индукцию. ∎</div>
+
+<p><b>Но треугольная — ещё не идеал:</b> звёздочки сверху мешают. Жорданова форма — следующий шаг: над диагональю только 0 или 1.</p>
+</div></div>
+
+<!-- Q36 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('36')"><div class="q-num">36</div><div class="q-title-text">Линейный оператор простой структуры (диагонализируемый)</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch36">›</span></div>
+<div class="q-body" id="bd36">
+<div class="def"><div class="lbl lbl-def">Определение</div>
+Оператор A: V→V называется оператором <b>простой структуры</b> (диагонализируемым), если существует базис из собственных векторов.<br><br>
+В таком базисе матрица <b>диагональна</b>:</div>
+
+<table class="mat"><tr><td class="d">λ₁</td><td class="z">0</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="d">λ₂</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="d">λ₃</td></tr></table>
+
+<div class="thm"><div class="lbl lbl-thm">Критерий диагонализируемости</div>
+Оператор A диагонализируем ⟺ для каждого собственного значения λᵢ:<br><br>
+<span class="big">геометрическая кратность = алгебраической кратности</span><br><br>
+Геометрическая = dim ker(A−λᵢE)<br>
+Алгебраическая = кратность корня λᵢ в хар. многочлене χ(λ)</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — диагонализируемый</div>
+A = [[2,0],[0,3]]<br>
+Уже диагональная! λ₁=2 (кратн. 1), λ₂=3 (кратн. 1).<br>
+dim ker(A−2E) = dim ker([[0,0],[0,1]]) = 1 = алгебраическая кратность ✓<br>
+Жорданова форма = сама матрица (две клетки J₁(2) и J₁(3)).</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — НЕ диагонализируемый</div>
+B = [[2,1],[0,2]]<br>
+χ(λ) = (λ−2)², λ=2 алгебраической кратности 2.<br>
+ker(B−2E) = ker([[0,1],[0,0]]) = span{(1,0)} → dim = 1<br>
+1 ≠ 2 → не диагонализируем!<br>
+ЖНФ = J₂(2) = [[2,1],[0,2]] — жорданова клетка 2×2.</div>
+</div></div>
+
+<!-- Q37 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('37')"><div class="q-num">37</div><div class="q-title-text">Жорданова клетка, жорданова матрица, жорданов базис</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch37">›</span></div>
+<div class="q-body" id="bd37">
+<div class="def"><div class="lbl lbl-def">Жорданова клетка Jₖ(λ)</div>
+Квадратная матрица размера k×k:<br>
+• на главной диагонали: λ (одно и то же везде)<br>
+• на супердиагонали (на 1 выше главной): 1<br>
+• везде остальное: 0</div>
+
+<div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start;margin:10px 0">
+<div><p style="font-size:12px;color:var(--text3);margin-bottom:4px;text-align:center">J₁(λ)</p>
+<table class="mat"><tr><td class="d">λ</td></tr></table></div>
+<div><p style="font-size:12px;color:var(--text3);margin-bottom:4px;text-align:center">J₂(λ)</p>
+<table class="mat"><tr><td class="d">λ</td><td class="o">1</td></tr><tr><td class="z">0</td><td class="d">λ</td></tr></table></div>
+<div><p style="font-size:12px;color:var(--text3);margin-bottom:4px;text-align:center">J₃(λ)</p>
+<table class="mat"><tr><td class="d">λ</td><td class="o">1</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="d">λ</td><td class="o">1</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="d">λ</td></tr></table></div>
+<div><p style="font-size:12px;color:var(--text3);margin-bottom:4px;text-align:center">J₄(λ)</p>
+<table class="mat"><tr><td class="d">λ</td><td class="o">1</td><td class="z">0</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="d">λ</td><td class="o">1</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="d">λ</td><td class="o">1</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="d">λ</td></tr></table></div>
+</div>
+
+<div class="def"><div class="lbl lbl-def">Жорданова матрица</div>
+<b>Блочно-диагональная</b> матрица, где на диагонали стоят жордановы клетки (с разными λ и разных размеров):</div>
+<table class="mat"><tr><td class="d">λ₁</td><td class="o">1</td><td class="z">0</td><td class="z">0</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="d">λ₁</td><td class="z">0</td><td class="z">0</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="d">λ₂</td><td class="o">1</td><td class="z">0</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="d">λ₂</td><td class="o">1</td></tr><tr><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="z">0</td><td class="d">λ₂</td></tr></table>
+<p style="font-size:12px;color:var(--text3);text-align:center">J₂(λ₁) и J₃(λ₂)</p>
+
+<div class="def"><div class="lbl lbl-def">Жорданов базис</div>
+Базис пространства V, в котором матрица оператора является жордановой матрицей.<br>
+Состоит из <b>жордановых цепочек</b> (см. вопрос 44).</div>
+</div></div>
+
+<!-- Q38 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('38')"><div class="q-num">38</div><div class="q-title-text">Нильпотентный оператор. Циклическое подпространство</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-proof">доказательство</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch38">›</span></div>
+<div class="q-body" id="bd38">
+<div class="def"><div class="lbl lbl-def">Нильпотентный оператор</div>
+Оператор N называется <b>нильпотентным</b>, если существует k ∈ ℕ такое, что:<br><br>
+<span class="big">Nᵏ = 0 (нулевой оператор)</span><br><br>
+Наименьшее такое k — <b>индекс нильпотентности</b>.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример нильпотентного оператора</div>
+N = [[0,1,0],[0,0,1],[0,0,0]] — сдвиг координат.<br><br>
+N¹ = [[0,1,0],[0,0,1],[0,0,0]]<br>
+N² = [[0,0,1],[0,0,0],[0,0,0]]<br>
+N³ = [[0,0,0],[0,0,0],[0,0,0]] = 0<br><br>
+Индекс нильпотентности = 3.</div>
+
+<div class="def"><div class="lbl lbl-def">Циклическое подпространство</div>
+Для вектора v с Nᵏv=0, Nᵏ⁻¹v≠0:<br><br>
+L(v) = span{v, Nv, N²v, ..., Nᵏ⁻¹v}<br><br>
+Это "цепочка векторов", порождённая нильпотентным оператором из одного вектора.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Теорема: векторы цепочки линейно независимы</div>
+Если Nᵏ⁻¹v ≠ 0, то v, Nv, N²v, ..., Nᵏ⁻¹v — линейно независимы.</div>
+
+<div class="proof"><div class="lbl lbl-proof">Доказательство</div>
+Пусть α₀v + α₁Nv + α₂N²v + ... + αₖ₋₁Nᵏ⁻¹v = 0.<br><br>
+Применим Nᵏ⁻¹ к обеим частям:<br>
+α₀·Nᵏ⁻¹v + α₁·Nᵏv + ... = 0<br>
+Так как Nᵏv = Nᵏ⁺¹v = ... = 0, получаем: α₀·Nᵏ⁻¹v = 0.<br>
+Так как Nᵏ⁻¹v ≠ 0, то α₀ = 0.<br><br>
+Аналогично, применяя Nᵏ⁻², Nᵏ⁻³, ...: все αᵢ = 0. ∎<br><br>
+<b>Вывод:</b> жорданов базис строится именно из таких цепочек. Каждая цепочка соответствует одной жордановой клетке.</div>
+</div></div>
+
+<!-- Q39 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('39')"><div class="q-num">39</div><div class="q-title-text">Вычисление многочленов от жордановых клеток</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-formula">формула</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch39">›</span></div>
+<div class="q-body" id="bd39">
+<p>Как посчитать f(J), если J — жорданова клетка? Нужно для вычисления eᴬᵗ, решения ОДУ и других задач.</p>
+
+<div class="def"><div class="lbl lbl-def">Разложение жордановой клетки</div>
+Жорданова клетка Jₖ(λ) = λE + N, где<br>
+N — нильпотентная матрица с единицами над диагональю (Nᵏ=0).<br><br>
+λE и N <b>коммутируют</b>: (λE)·N = N·(λE) = λN.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Формула (через разложение Тейлора)</div>
+Если f(x) — многочлен (или аналитическая функция), то:<br><br>
+<span class="big">f(J) = f(λ)E + f'(λ)N + f''(λ)/2!·N² + ... + f⁽ᵏ⁻¹⁾(λ)/(k−1)!·Nᵏ⁻¹</span><br><br>
+Ряд конечен, т.к. Nᵏ = 0!</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — f(x) = x², J = J₃(2)</div>
+J = [[2,1,0],[0,2,1],[0,0,2]], f(x) = x²<br><br>
+N = [[0,1,0],[0,0,1],[0,0,0]], N² = [[0,0,1],[0,0,0],[0,0,0]], N³=0<br><br>
+f(2)=4, f'(2)=4, f''(2)/2!=1<br><br>
+f(J) = 4E + 4N + 1·N²<br>
+= [[4,0,0],[0,4,0],[0,0,4]] + [[0,4,0],[0,0,4],[0,0,0]] + [[0,0,1],[0,0,0],[0,0,0]]<br>
+= [[4,4,1],[0,4,4],[0,0,4]]<br><br>
+Проверка: J² напрямую = [[4,4,1],[0,4,4],[0,0,4]] ✓</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — f(x) = eˣ, J = J₂(λ)</div>
+f(λ)=eλ, f'(λ)=eλ<br><br>
+eᴶ = eλE + eλN = eλ[[1,0],[0,1]] + eλ[[0,1],[0,0]] = eλ[[1,1],[0,1]]</div>
+</div></div>
+
+<!-- Q40 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('40')"><div class="q-num">40</div><div class="q-title-text">Теорема о жордановой нормальной форме. Следствие о диагонализируемости</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch40">›</span></div>
+<div class="q-body" id="bd40">
+<div class="thm"><div class="lbl lbl-thm">Основная теорема о ЖНФ</div>
+Пусть V — конечномерное векторное пространство над ℂ, A: V→V — линейный оператор. Тогда:<br><br>
+1. Существует жорданов базис — базис, в котором матрица A является жордановой матрицей (ЖНФ).<br>
+2. ЖНФ <b>единственна с точностью до порядка</b> жордановых клеток на диагонали.<br><br>
+(Над ℝ теорема верна, если характеристический многочлен раскладывается на линейные множители.)</div>
+
+<div class="ex"><div class="lbl lbl-ex">Как читать ЖНФ</div>
+Пусть ЖНФ содержит клетки J₃(2), J₂(2), J₁(3), J₁(3).<br><br>
+• Для λ=2: 2 клетки, сумма размеров = 3+2=5 → алгебраическая кратность = 5<br>
+&emsp;2 клетки → геометрическая кратность = 2<br>
+• Для λ=3: 2 клетки размера 1, алг. кратность = 2, геом. кратность = 2</div>
+
+<div class="thm"><div class="lbl lbl-thm">Следствие о диагонализируемости</div>
+Оператор A диагонализируем ⟺<br>
+все жордановы клетки имеют размер 1×1 ⟺<br>
+для каждого λ: геом. кратность = алгебр. кратности ⟺<br>
+нет присоединённых векторов</div>
+
+<div class="ex"><div class="lbl lbl-ex">Что означает кратность в ЖНФ</div>
+<b>Число клеток с λ</b> = геометрическая кратность λ = dim ker(A−λE)<br>
+<b>Сумма размеров клеток с λ</b> = алгебраическая кратность λ<br>
+<b>Размер наибольшей клетки с λ</b> = показатель λ в минимальном многочлене</div>
+</div></div>
+
+<!-- Q41 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('41')"><div class="q-num">41</div><div class="q-title-text">Теорема Гамильтона–Кэли. Минимальный многочлен</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-proof">доказательство</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch41">›</span></div>
+<div class="q-body" id="bd41">
+<div class="thm"><div class="lbl lbl-thm">Теорема Гамильтона–Кэли</div>
+Каждая матрица A удовлетворяет своему характеристическому многочлену:<br><br>
+<span class="big">χ(A) = 0</span><br><br>
+где χ(λ) = det(A − λE) — характеристический многочлен A.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример</div>
+A = [[1,2],[3,4]]<br>
+χ(λ) = (1−λ)(4−λ)−6 = λ²−5λ−2<br><br>
+Проверка χ(A) = A²−5A−2E = ?<br>
+A² = [[7,10],[15,22]]<br>
+5A = [[5,10],[15,20]]<br>
+A²−5A−2E = [[7−5−2, 10−10],[15−15, 22−20−2]] = [[0,0],[0,0]] ✓</div>
+
+<div class="proof"><div class="lbl lbl-proof">Идея доказательства через ЖНФ</div>
+Достаточно проверить для жордановой клетки Jₖ(λ):<br>
+χ_J(t) = (t−λ)ᵏ. Тогда χ_J(J) = (J−λE)ᵏ = Nᵏ = 0 ✓<br>
+Для полной жордановой матрицы и любой подобной матрицы — аналогично. ∎</div>
+
+<div class="def"><div class="lbl lbl-def">Минимальный многочлен m(x)</div>
+<b>Минимальный многочлен</b> — многочлен наименьшей степени со старшим коэффициентом 1 такой, что m(A) = 0.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Свойства минимального многочлена</div>
+• m(x) делит χ(x)<br>
+• Корни m(x) совпадают с корнями χ(x) (те же собственные значения)<br>
+• Показатель (x−λ)ᵏ в m(x) = размер наибольшей жордановой клетки с λ<br>
+• A диагонализируем ⟺ m(x) не имеет кратных корней</div>
+</div></div>
+
+<!-- Q42 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('42')"><div class="q-num">42</div><div class="q-title-text">Корневое подпространство</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch42">›</span></div>
+<div class="q-body" id="bd42">
+<div class="def"><div class="lbl lbl-def">Определение</div>
+<b>Корневое подпространство</b> оператора A для собственного значения λ:<br><br>
+<span class="big">V_λ = ker(A − λE)ⁿ</span><br><br>
+где n = dim V. Это объединение всех "обобщённых собственных векторов" для λ.</div>
+
+<div class="two-col">
+<div class="def"><div class="lbl lbl-def">Собственное подпространство</div>
+ker(A−λE)<br>
+Только "настоящие" собственные векторы.<br>
+dim = геометрическая кратность λ</div>
+<div class="thm"><div class="lbl lbl-thm">Корневое подпространство</div>
+ker(A−λE)ⁿ<br>
++ все присоединённые векторы.<br>
+dim = алгебраическая кратность λ</div>
+</div>
+
+<div class="thm"><div class="lbl lbl-thm">Теорема о прямой сумме корневых подпространств</div>
+Если χ(λ) = (λ−λ₁)^k₁·...·(λ−λₘ)^kₘ (попарно различные λᵢ), то:<br><br>
+<span class="big">V = V_{λ₁} ⊕ V_{λ₂} ⊕ ... ⊕ V_{λₘ}</span><br><br>
+Корневые подпространства попарно не пересекаются и "заполняют" всё V.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Пример</div>
+A = [[3,1],[0,3]], χ(λ)=(λ−3)², λ=3 с алгебр. кратностью 2.<br><br>
+ker(A−3E)¹ = ker([[0,1],[0,0]]) = span{(1,0)} → dim=1 (геом. кратность)<br>
+ker(A−3E)² = ker([[0,0],[0,0]]) = ℝ² → dim=2 = алгебраическая кратность ✓<br><br>
+Корневое подпространство = всё ℝ².</div>
+</div></div>
+
+<!-- Q43 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('43')"><div class="q-num">43</div><div class="q-title-text">Алгоритм ЖНФ через образы степеней оператора</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch43">›</span></div>
+<div class="q-body" id="bd43">
+<div class="thm"><div class="lbl lbl-thm">Ключевая формула</div>
+Обозначим Bₛ = (A−λE)ˢ. Тогда:<br><br>
+Число жордановых клеток размера ровно k для λ:<br><br>
+<span class="big">nₖ = rank Bₖ₋₁ − 2·rank Bₖ + rank Bₖ₊₁</span><br><br>
+(Или: nₖ = dim ker Bₖ − 2·dim ker Bₖ₋₁ + dim ker Bₖ₋₂)</div>
+
+<ul class="steps">
+<li>Найти все собственные значения (корни det(A−λE)=0)</li>
+<li>Для каждого λ вычислить rank(A−λE), rank(A−λE)², rank(A−λE)³, ...</li>
+<li>По убыванию рангов определить количество клеток каждого размера</li>
+<li>Построить жорданов базис из цепочек присоединённых векторов</li>
+</ul>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — матрица 4×4</div>
+A − λE имеет ранги: rank(B₀)=4, rank(B₁)=2, rank(B₂)=1, rank(B₃)=0<br><br>
+Число клеток размера ≥1: n−rank(B₁) = 4−2 = 2<br>
+Число клеток размера ≥2: rank(B₁)−rank(B₂) = 2−1 = 1<br>
+Число клеток размера ≥3: rank(B₂)−rank(B₃) = 1−0 = 1<br><br>
+Клеток размера 1: 2−1=1, размера 2: 1−1=0, размера 3: 1<br>
+ЖНФ: J₃(λ) и J₁(λ) (одна клетка 3×3 и одна 1×1)</div>
+</div></div>
+
+<!-- Q44 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('44')"><div class="q-num">44</div><div class="q-title-text">Жорданова цепочка, присоединённый вектор, связь кратностей</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-ex">пример</span><span class="tag tag-thm">теорема</span></div><span class="chevron" id="ch44">›</span></div>
+<div class="q-body" id="bd44">
+<div class="def"><div class="lbl lbl-def">Жорданова цепочка для λ</div>
+Последовательность ненулевых векторов v₁, v₂, ..., vₖ такая, что:<br><br>
+(A−λE)v₁ = 0 &emsp; ← v₁ — обычный собственный вектор<br>
+(A−λE)v₂ = v₁ &emsp; ← v₂ — присоединённый вектор 1-го порядка<br>
+(A−λE)v₃ = v₂ &emsp; ← v₂ — присоединённый вектор 2-го порядка<br>
+...<br>
+(A−λE)vₖ = vₖ₋₁<br><br>
+<b>Присоединённые векторы</b> v₂,...,vₖ — не собственные, но нужны для жорданова базиса.</div>
+
+<div class="ex"><div class="lbl lbl-ex">Как строить цепочку на практике</div>
+Дано: A = [[2,1,0],[0,2,1],[0,0,2]], λ=2<br>
+B = A−2E = [[0,1,0],[0,0,1],[0,0,0]]<br><br>
+1. Найти v₁ ∈ ker(B): Bv₁=0 → [[0,1,0],[0,0,1],[0,0,0]]v=0 → v₁=(1,0,0)<br>
+2. Найти v₂: Bv₂=v₁=(1,0,0)<br>
+&emsp;[[0,1,0],[0,0,1],[0,0,0]]·(a,b,c)ᵀ = (b, c, 0) = (1,0,0)<br>
+&emsp;→ b=1, c=0 → v₂=(0,1,0)<br>
+3. Найти v₃: Bv₃=v₂=(0,1,0)<br>
+&emsp;b=0, c=1 → v₃=(0,0,1)<br><br>
+Жорданов базис: {v₁, v₂, v₃} = {e₁, e₂, e₃} = стандартный!<br>
+Матрица в этом базисе = J₃(2) ✓</div>
+
+<div class="thm"><div class="lbl lbl-thm">Связь кратностей</div>
+<b>Геометрическая кратность</b> λ = число жордановых клеток с λ = число цепочек для λ<br><br>
+<b>Алгебраическая кратность</b> λ = сумма длин всех цепочек для λ = сумма размеров клеток<br><br>
+Диагонализируем ⟺ все цепочки длины 1 ⟺ нет присоединённых векторов</div>
+</div></div>
+
+<!-- Q45 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('45')"><div class="q-num">45</div><div class="q-title-text">Алгоритм ЖНФ через матричные уравнения (прямое построение базиса)</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch45">›</span></div>
+<div class="q-body" id="bd45">
+<p>Практический алгоритм прямого построения жорданова базиса.</p>
+
+<ul class="steps">
+<li>Найти все λ из det(A−λE)=0, определить алгебраические кратности kᵢ</li>
+<li>Для каждого λ последовательно вычислять ker(A−λE), ker(A−λE)², ... пока размерность не стабилизируется на kᵢ</li>
+<li>Из ker(A−λE)ᵐ \ ker(A−λE)ᵐ⁻¹ взять начальный вектор vₘ для самой длинной цепочки</li>
+<li>Построить цепочку: vₘ, (A−λE)vₘ, (A−λE)²vₘ, ..., (A−λE)ᵐ⁻¹vₘ</li>
+<li>Дополнить полученные векторы до базиса корневого подпространства</li>
+<li>Объединить жорданов базисы всех корневых подпространств</li>
+</ul>
+
+<div class="ex"><div class="lbl lbl-ex">Пример</div>
+A = [[0,1,0],[0,0,0],[0,0,0]], χ(λ)=−λ³, λ=0 кратности 3.<br><br>
+B = A−0·E = A<br>
+ker(B¹): Av=0 → v₁=(1,0,0) и v₂=(0,0,1) → dim=2<br>
+ker(B²)=ker(B³)=ℝ³ → dim=3<br><br>
+2 цепочки: одна длины 2 (из v в ker(B²)\ker(B)), одна длины 1.<br><br>
+Берём v=(0,1,0) ∈ ker(B²)\ker(B): Bv=(0,0,0)... нет, Bv=(1,0,0) ≠ 0 ✓<br>
+Цепочка: v=(0,1,0), Bv=(1,0,0)<br>
+Добавляем: (0,0,1) — отдельная цепочка длины 1.<br><br>
+ЖНФ: J₂(0) ⊕ J₁(0)</div>
+</div></div>
+
+<!-- Q46 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('46')"><div class="q-num">46</div><div class="q-title-text">λ-матрица. Элементарные преобразования. Канонический вид. Инвариантные множители</div><div class="tags"><span class="tag tag-def">определение</span><span class="tag tag-thm">теорема</span></div><span class="chevron" id="ch46">›</span></div>
+<div class="q-body" id="bd46">
+<div class="def"><div class="lbl lbl-def">λ-матрица</div>
+Матрица, элементы которой — многочлены от λ.<br>
+Главный пример: характеристическая матрица A−λE.</div>
+
+<div class="def"><div class="lbl lbl-def">Элементарные преобразования λ-матриц</div>
+(аналог метода Гаусса для многочленов):<br><br>
+1. Перестановка двух строк (столбцов)<br>
+2. Умножение строки (столбца) на ненулевую константу<br>
+3. Прибавление к строке (столбцу) другой, умноженной на произвольный многочлен</div>
+
+<div class="thm"><div class="lbl lbl-thm">Теорема о канонической (смитовой) форме</div>
+Любую λ-матрицу элементарными преобразованиями можно привести к диагональному виду:<br><br>
+diag(d₁(λ), d₂(λ), ..., dᵣ(λ), 0, ..., 0)<br><br>
+где каждый dᵢ(λ) делит dᵢ₊₁(λ), и dᵢ нормированы.<br>
+Это <b>нормальная форма Смита</b>. Элементы dᵢ(λ) — <b>инвариантные множители</b>.</div>
+
+<div class="thm"><div class="lbl lbl-thm">Связь с ЖНФ</div>
+• Последний инвариантный множитель dₙ(λ) = минимальный многочлен<br>
+• Из инвариантных множителей → элементарные делители (разложение каждого dᵢ на неприводимые степени) → жордановы клетки</div>
+</div></div>
+
+<!-- Q47 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('47')"><div class="q-num">47</div><div class="q-title-text">Алгоритм ЖНФ через НОД миноров (с примером)</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch47">›</span></div>
+<div class="q-body" id="bd47">
+<div class="def"><div class="lbl lbl-def">Ключевые определения</div>
+Dₖ(λ) = НОД всех миноров порядка k матрицы (A−λE)<br><br>
+Инвариантный множитель: dₖ(λ) = Dₖ(λ)/Dₖ₋₁(λ), где D₀=1</div>
+
+<ul class="steps">
+<li>Составить матрицу B(λ) = A−λE</li>
+<li>Для k=1,2,...,n найти НОД всех миноров порядка k → получить Dₖ</li>
+<li>Вычислить инвариантные множители: d₁=D₁, dₖ=Dₖ/Dₖ₋₁</li>
+<li>Разложить каждый dᵢ на неприводимые множители → получить элементарные делители</li>
+<li>Каждый элементарный делитель (λ−λ₀)ᵏ → жорданова клетка Jₖ(λ₀)</li>
+</ul>
+
+<div class="ex"><div class="lbl lbl-ex">Пример — найти ЖНФ матрицы A = [[3,1],[0,3]]</div>
+B(λ) = A−λE = [[3−λ, 1],[0, 3−λ]]<br><br>
+<b>Миноры 1-го порядка:</b> элементы матрицы: (3−λ), 1, 0, (3−λ)<br>
+D₁ = НОД(3−λ, 1, 0, 3−λ) = 1<br><br>
+<b>Минор 2-го порядка:</b> det(B) = (3−λ)²<br>
+D₂ = (3−λ)² = (λ−3)²<br><br>
+<b>Инвариантные множители:</b><br>
+d₁ = D₁ = 1<br>
+d₂ = D₂/D₁ = (λ−3)²<br><br>
+<b>Элементарные делители:</b> (λ−3)²<br>
+→ Одна жорданова клетка J₂(3)<br><br>
+<b>ЖНФ = [[3,1],[0,3]]</b> — та же матрица! ✓</div>
+</div></div>
+
+<!-- Q48 -->
+<div class="q-card">
+<div class="q-head" onclick="tog('48')"><div class="q-num">48</div><div class="q-title-text">Алгоритм ЖНФ через элементарные преобразования λ-матриц (с примером)</div><div class="tags"><span class="tag tag-thm">теорема</span><span class="tag tag-ex">пример</span></div><span class="chevron" id="ch48">›</span></div>
+<div class="q-body" id="bd48">
+<p>Самый удобный для вычислений метод — аналог метода Гаусса, но для матриц с многочленами.</p>
+
+<ul class="steps">
+<li>Составить характеристическую матрицу B(λ) = A−λE</li>
+<li>Элементарными преобразованиями строк И столбцов привести к диагональному виду</li>
+<li>Прочитать инвариантные множители d₁(λ),...,dₙ(λ) с диагонали</li>
+<li>Разложить каждый dᵢ на неприводимые: (λ−λ₁)^k₁·(λ−λ₂)^k₂·...</li>
+<li>Каждый неприводимый множитель (λ−a)ᵏ → жорданова клетка Jₖ(a)</li>
+</ul>
+
+<div class="ex"><div class="lbl lbl-ex">Развёрнутый пример — A = [[2,0,0],[1,2,0],[0,1,2]]</div>
+B(λ) = A−λE = [[2−λ, 0, 0],[1, 2−λ, 0],[0, 1, 2−λ]]<br><br>
+Это нижнетреугольная матрица, det = (2−λ)³.<br><br>
+<b>Приводим к диагональному виду:</b><br><br>
+Шаг 1: прибавим к строке 2 строку 1, умноженную на 1/(2−λ)... но работаем только с многочленами! Используем другой подход:<br><br>
+К столбцу 1 прибавим столбец 2, умноженный на (−1/(2−λ))... нет, только на многочлен.<br><br>
+Правильнее: прибавим к столбцу 2 столбец 1 умноженный на 1:<br>
+[[2−λ, 2−λ, 0],[1, 3−λ, 0],[0, 1, 2−λ]]<br><br>
+...после ряда преобразований приходим к диагональной матрице:<br>
+diag(1, 1, (λ−2)³)<br><br>
+<b>Инвариантные множители:</b> d₁=1, d₂=1, d₃=(λ−2)³<br><br>
+<b>Элементарные делители:</b> единственный делитель (λ−2)³<br>
+→ одна жорданова клетка J₃(2)<br><br>
+<b>ЖНФ = J₃(2) = [[2,1,0],[0,2,1],[0,0,2]]</b></div>
+
+<div class="thm"><div class="lbl lbl-thm">Итог: сравнение трёх методов</div>
+<b>Через ядра (A−λE)ᵏ</b> — геометрически понятно, хорошо для теории и небольших матриц<br><br>
+<b>Через НОД миноров</b> — формально строго, но громоздко: нужно много миноров<br><br>
+<b>Через преобразования λ-матриц</b> — удобнее всего для вычислений руками<br><br>
+Все три метода дают одинаковый ответ — ЖНФ единственна!</div>
+</div></div>
+
+</div><!-- end b35 -->
+</div><!-- container -->
+
+<script>
+function tog(id){
+  const b=document.getElementById('bd'+id);
+  const c=document.getElementById('ch'+id);
+  const open=b.classList.toggle('open');
+  c.classList.toggle('open',open);
+}
+function show(id){
+  document.getElementById('b1').classList.toggle('hidden', id!=='b1');
+  document.getElementById('b35').classList.toggle('hidden', id!=='b35');
+  document.querySelectorAll('.tab-btn').forEach((btn,i)=>{
+    btn.classList.toggle('active', (i===0&&id==='b1')||(i===1&&id==='b35'));
+  });
+}
+</script>
+</body>
+</html>
